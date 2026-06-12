@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Transfer Window Simulator</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+        canvas {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            margin-top: 20px;
+        }
+        #stats {
+            font-family: monospace;
+            font-size: 1.2em;
+            color: #4dabf7;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Symulator Okna Transferowego (Prototyp)</h2>
+    <p>Odległość między Ziemią a Asteroidą zmienia się w czasie.<br>Najkrótszy dystans to Twoje okno na wysłanie drona z najmniejszym spalaniem paliwa.</p>
+    
+    <div id="stats">Tick: 0 | Dystans: 0.0 jednostek</div>
+    <canvas id="simCanvas" width="500" height="500"></canvas>
+
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const stats = document.getElementById('stats');
+
+        let tick = 0;
+        
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        
+        const earthRadius = 100;
+        const asteroidRadius = 200;
+        
+        const earthSpeed = 0.02;
+        const asteroidSpeed = 0.012;
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#ffd43b';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#444';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.arc(centerX, centerY, earthRadius, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(centerX, centerY, asteroidRadius, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+
+            const earthX = centerX + Math.cos(tick * earthSpeed) * earthRadius;
+            const earthY = centerY + Math.sin(tick * earthSpeed) * earthRadius;
+            
+            const astX = centerX + Math.cos(tick * asteroidSpeed) * asteroidRadius;
+            const astY = centerY + Math.sin(tick * asteroidSpeed) * asteroidRadius;
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(earthX, earthY);
+            ctx.lineTo(astX, astY);
+            ctx.stroke();
+            ctx.lineWidth = 1;
+
+            ctx.fillStyle = '#ff6b6b';
+            ctx.beginPath(); ctx.arc(earthX, earthY, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillText("Ziemia", earthX + 12, earthY + 4);
+
+            ctx.fillStyle = '#4dabf7';
+            ctx.beginPath(); ctx.arc(astX, astY, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillText("Belt-07", astX + 10, astY + 4);
+
+            const distance = Math.hypot(astX - earthX, astY - earthY);
+            
+            if (distance < 110) {
+                stats.style.color = '#51cf66';
+            } else {
+                stats.style.color = '#4dabf7';
+            }
+            
+            stats.innerHTML = `Tick: ${tick} | Dystans: <b>${distance.toFixed(1)}</b> jednostek`;
+
+            tick++;
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>

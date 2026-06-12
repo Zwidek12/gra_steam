@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPACE TRANSPORT — Operator Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── HEADER ─────────────────────────────────────────────────────── -->
+    <header id="header-bar">
+      <div class="hdr-left">
+        <span class="hdr-title">SPACE<span class="title-accent">TRANSPORT</span></span>
+        <span class="hdr-sep">|</span>
+        <span class="hdr-label">TICK</span>
+        <span class="hdr-value" id="hdr-tick">0000 / 1500</span>
+        <span class="hdr-sep">|</span>
+        <span class="hdr-label">WIN</span>
+        <span class="hdr-value hdr-closed" id="hdr-window">[CLOSED]</span>
+        <span class="hdr-value hdr-dim" id="hdr-eta"></span>
+        <span class="hdr-sep">|</span>
+        <span class="hdr-label">DIST</span>
+        <span class="hdr-value" id="hdr-dist">—</span>
+        <span class="hdr-sep">|</span>
+        <span class="hdr-value hdr-dim" id="hdr-docks"></span>
+      </div>
+      <div class="hdr-right">
+        <span class="hdr-label">BAL</span>
+        <span class="hdr-value hdr-balance" id="hdr-balance">0 cr</span>
+      </div>
+    </header>
+
+    <!-- ── CONTROLS ───────────────────────────────────────────────────── -->
+    <div id="controls-bar">
+      <button id="btn-pause"    class="speed-btn" title="Pause">&#9646;&#9646;</button>
+      <button id="btn-1x"       class="speed-btn active" title="1x speed">1x</button>
+      <button id="btn-5x"       class="speed-btn" title="5x speed">5x</button>
+      <button id="btn-20x"      class="speed-btn" title="20x speed">20x</button>
+      <button id="btn-reset"    class="ctrl-btn"  title="Reset simulation">&#8635; RESET</button>
+      <button id="btn-upgrades" class="upgrade-btn" title="Open Tech Tree">
+        UPGRADES
+        <span id="upgrade-badge" class="upgrade-badge" style="display:none"></span>
+      </button>
+      <button id="btn-pirate" class="pirate-btn" title="Toggle pirate mode">🏴 PIRATE OFF</button>
+      <span id="hdr-rep" class="hdr-rep">☆☆☆☆☆ UNKNOWN</span>
+      <span class="ctrl-hint">ESC closes upgrades &bull; Ctrl+Enter applies script</span>
+    </div>
+
+    <!-- ── EVENT TICKER ──────────────────────────────────────────────── -->
+    <div id="event-ticker" style="display:none"></div>
+
+    <!-- ── MAIN DASHBOARD ─────────────────────────────────────────────── -->
+    <main id="dashboard">
+
+      <section class="panel" id="radar-panel">
+        <div class="panel-title">ORBITAL RADAR</div>
+        <canvas id="radar-canvas"></canvas>
+        <div class="radar-legend">
+          <span class="leg-item"><span style="color:#00ff7f">&#9679;</span> Alfa-1</span>
+          <span class="leg-item"><span style="color:#ffcc00">&#9679;</span> Belt-07</span>
+          <span class="leg-item"><span style="color:#00d4ff">&#9679;</span> Drone-A</span>
+          <span class="leg-item"><span style="color:#ff44cc">&#9679;</span> Drone-B</span>
+          <span class="leg-item"><span style="color:#00e676">&#9679;</span> Drone-C</span>
+          <span class="leg-item"><span style="color:#ffd740">&#9679;</span> Drone-D</span>
+        </div>
+      </section>
+
+      <section class="panel" id="status-panel">
+        <div class="panel-title">DRONE STATUS</div>
+        <div id="status-container"></div>
+      </section>
+
+      <section class="panel" id="log-panel">
+        <div class="panel-title">SYSTEM LOG</div>
+        <div id="event-log"></div>
+      </section>
+
+    </main>
+
+    <!-- ── CODE EDITOR ────────────────────────────────────────────────── -->
+    <footer id="code-footer">
+      <div class="panel-title">
+        DRONE SCRIPTS
+        <span class="cv-hint">Ctrl+Enter to apply &bull; Tab for indent</span>
+      </div>
+      <div id="code-editor"></div>
+    </footer>
+
+    <!-- ── UPGRADE TECH TREE MODAL ────────────────────────────────────── -->
+    <div id="upgrade-modal" style="display:none">
+      <div class="tt-panel">
+        <div class="tt-header">
+          <span class="tt-title">RESEARCH &amp; UPGRADES</span>
+          <span class="tt-subtitle">Spend credits to permanently improve your fleet and infrastructure</span>
+          <button class="tt-close" id="tt-close-btn">&#x2715;</button>
+        </div>
+        <div class="tt-content"></div>
+      </div>
+    </div>
+
+    <!-- ── END SCREEN ─────────────────────────────────────────────────── -->
+    <div id="end-screen" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+      <div id="end-card">
+        <div class="end-title">MILESTONE REPORT</div>
+        <div class="end-row"><span>Total deliveries</span><span id="end-deliveries">—</span></div>
+        <div class="end-row"><span>Credits earned (all time)</span><span id="end-earned">—</span> cr</div>
+        <div class="end-row"><span>Current balance</span><span id="end-balance">—</span> cr</div>
+        <div class="end-row"><span>Reputation</span><span id="end-rep" style="color:#ffd740">—</span></div>
+        <div style="font-size:10px;color:#4a5a6a;margin-top:4px">Simulation keeps running — click outside to dismiss</div>
+        <button onclick="document.getElementById('end-screen').style.display='none'">
+          CONTINUE
+        </button>
+        <button onclick="document.getElementById('end-screen').style.display='none'; document.getElementById('btn-reset').click()"
+                style="border-color:#4a5a6a;color:#4a5a6a;margin-top:4px">
+          &#8635; RESET
+        </button>
+      </div>
+    </div>
+
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+  <script>
+    // Close upgrade modal via header button
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('tt-close-btn')?.addEventListener('click', () => {
+        document.getElementById('upgrade-modal').style.display = 'none';
+      });
+    });
+  </script>
+</body>
+</html>

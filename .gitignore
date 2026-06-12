@@ -1,0 +1,23 @@
+# Node / Vite
+web/node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+
+# Python
+prototype/__pycache__/
+prototype/*.pyc
+SpaceTransport/__pycache__/
+SpaceTransport/*.pyc
+*.egg-info/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+*.swp
+*.swo
